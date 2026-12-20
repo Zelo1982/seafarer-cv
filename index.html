@@ -50,7 +50,8 @@ label { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: upper
     <div class="logo">SEAFARER CV AI</div>
     <div id="statusBadge" class="badge">1 Free CV Left</div>
   </div>
-  <p class="sub no-print">Build a maritime-standard CV, Sea Service summary and Crewing Agency cover email in seconds.</p>
+      <p class="sub no-print">Built for Filipino, Indian & International Seafarers — POEA / DMW, SIRB & STCW Ready in 10 seconds.</p>
+
     <div class="no-print" style="display:flex;justify-content:center;margin-bottom:14px;">
       <div style="background:#0f2438;border:1px solid #1e3a5f;padding:6px 14px;border-radius:999px;font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:8px;">
         <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>
@@ -195,12 +196,13 @@ genBtn.onclick = async () => {
   genBtn.textContent = "BUILDING MARITIME CV...";
 
   const prompt = "Act as a senior maritime crewing manager. Write a clean, professional Seafarer CV summary and a short Crewing Agency application email in English for:\nName: " + name + "\nNationality/Age: " + natAge + "\nRank: " + rank + "\nVessel Experience: " + vesselType + "\nSTCW/Certificates: " + certs + "\nSea Service: " + seaService + "\n\nFormat clearly with SECTION 1: MARITIME CV SUMMARY and SECTION 2: CREWING AGENCY COVER EMAIL.";
+    const finalPrompt = prompt + " Include maritime compliance standards (STCW, SIRB, POEA/DMW, US C1/D visa readiness if applicable) tailored for Manila and international crewing agencies.";
 
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: prompt })
+      body: JSON.stringify({ message: finalPrompt })
     });
     const data = await res.json();
     const fullText = data.analysis || data.result || data.reply || "CV generated.";
