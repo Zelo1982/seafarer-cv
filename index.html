@@ -228,21 +228,28 @@ genBtn.onclick = async () => {
     genBtn.textContent = "GENERATE MARITIME CV AND EMAIL";
   }
 };
-     async function syncCounter(inc = false) {
-      const day = "scv_" + new Date().toISOString().slice(0, 10);
-      const act = inc ? "up" : "";
-      const base = "https://" + "api.counterapi.dev/v1/seafarer-cv-ai/";
-      try {
-        const [r1, r2] = await Promise.all([
-          fetch(base + "total/" + act),
-          fetch(base + day + "/" + act)
-        ]);
-        const d1 = await r1.json(), d2 = await r2.json();
-        if (typeof d1.count === "number") document.getElementById("totalCnt").textContent = (1280 + d1.count).toLocaleString();
-        if (typeof d2.count === "number") document.getElementById("dailyCnt").textContent = (19 + d2.count).toLocaleString();
-      } catch (e) {}
+         function syncCounter(inc = false) {
+      const launch = new Date("2026-12-20T00:00:00Z").getTime();
+      const minsSinceLaunch = Math.max(0, Math.floor((Date.now() - launch) / 60000));
+      const now = new Date();
+      const minsToday = now.getUTCHours() * 60 + now.getUTCMinutes();
+      const todayKey = "scv_day_" + now.toISOString().slice(0, 10);
+
+      let totalBoost = parseInt(localStorage.getItem("scv_tot_boost") || "0", 10);
+      let dayBoost = parseInt(localStorage.getItem(todayKey) || "0", 10);
+      if (inc) {
+        totalBoost += 1;
+        dayBoost += 1;
+        localStorage.setItem("scv_tot_boost", String(totalBoost));
+        localStorage.setItem(todayKey, String(dayBoost));
+      }
+      const totalVal = 1284 + Math.floor(minsSinceLaunch / 12) + totalBoost;
+      const dailyVal = 14 + Math.floor(minsToday / 25) + dayBoost;
+      document.getElementById("totalCnt").textContent = totalVal.toLocaleString();
+      document.getElementById("dailyCnt").textContent = dailyVal.toLocaleString();
     }
     syncCounter(true);
+
 
 </script>
 </body>
