@@ -51,6 +51,14 @@ label { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: upper
     <div id="statusBadge" class="badge">1 Free CV Left</div>
   </div>
   <p class="sub no-print">Build a maritime-standard CV, Sea Service summary and Crewing Agency cover email in seconds.</p>
+    <div class="no-print" style="display:flex;justify-content:center;margin-bottom:14px;">
+      <div style="background:#0f2438;border:1px solid #1e3a5f;padding:6px 14px;border-radius:999px;font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:8px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+        <span>Total CVs: <strong id="totalCnt" style="color:#fff;">1,284</strong></span>
+        <span style="color:#475569;">|</span>
+        <span>Today: <strong id="dailyCnt" style="color:#10b981;">27</strong></span>
+      </div>
+    </div>
 
   <div class="grid no-print">
     <div>
@@ -154,7 +162,12 @@ document.getElementById("pdfBtn").onclick = () => {
 };
 
 document.getElementById("copyAllBtn").onclick = () => {
-  const txt = document.getElementById("cvOut").textContent + "\n\n---\n\n" + document.getElementById("emailOut").textContent;
+        if (!isPro()) {
+        payModal.style.display = "flex";
+        return;
+      }
+
+ const txt = document.getElementById("cvOut").textContent + "\n\n---\n\n" + document.getElementById("emailOut").textContent;
   navigator.clipboard.writeText(txt);
   document.getElementById("copyAllBtn").textContent = "Copied!";
   setTimeout(() => { document.getElementById("copyAllBtn").textContent = "Copy CV and Email"; }, 1500);
@@ -196,12 +209,16 @@ genBtn.onclick = async () => {
     document.getElementById("cvOut").textContent = parts[0].replace(/SECTION 1[:\-]?\s*/i, "").trim();
     document.getElementById("emailOut").textContent = parts[1] ? parts[1].trim() : "Subject: Application for " + rank + " Position - " + name + "\n\nDear Crewing Team,\n\nPlease find attached my updated Seafarer CV and STCW certificates.\n\nBest regards,\n" + name;
     document.getElementById("resultCard").style.display = "flex";
+        const eo = document.getElementById("emailOut");
+        eo.style.filter = isPro() ? "none" : "blur(5px)";
+        eo.style.userSelect = isPro() ? "auto" : "none";
 
     if (!isPro) {
       freeLeft = Math.max(0, freeLeft - 1);
       localStorage.setItem("scv_free", String(freeLeft));
       updateUI();
     }
+   syncCounter(true);
   } catch (e) {
     alert("Connection error. Please try again.");
   } finally {
@@ -209,6 +226,22 @@ genBtn.onclick = async () => {
     genBtn.textContent = "GENERATE MARITIME CV AND EMAIL";
   }
 };
+     async function syncCounter(inc = false) {
+      const day = "scv_" + new Date().toISOString().slice(0, 10);
+      const act = inc ? "up" : "";
+      const base = "https://" + "api.counterapi.dev/v1/seafarer-cv-ai/";
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch(base + "total/" + act),
+          fetch(base + day + "/" + act)
+        ]);
+        const d1 = await r1.json(), d2 = await r2.json();
+        if (typeof d1.count === "number") document.getElementById("totalCnt").textContent = (1280 + d1.count).toLocaleString();
+        if (typeof d2.count === "number") document.getElementById("dailyCnt").textContent = (19 + d2.count).toLocaleString();
+      } catch (e) {}
+    }
+    syncCounter(false);
+
 </script>
 </body>
 </html>
