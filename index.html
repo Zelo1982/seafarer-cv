@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Seafarer CV AI — Maritime Resume Builder</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: #07131f; color: #f1f5f9; min-height: 100vh; display: flex; justify-content: center; padding: 18px; }
+.app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 21px; font-weight: 900; letter-spacing: -0.4px; color: #38bdf8; }
+.badge { background: #0f2438; border: 1px solid #1e3a5f; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #94a3b8; }
+.badge.pro { border-color: #f59e0b; color: #fbbf24; }
+.sub { color: #94a3b8; font-size: 14px; line-height: 1.45; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input, textarea { width: 100%; background: #0f2438; border: 1px solid #1e3a5f; border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; outline: none; }
+input:focus, textarea:focus { border-color: #38bdf8; }
+textarea { height: 95px; resize: none; }
+label { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; display: block; }
+.btn { width: 100%; padding: 15px; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.15s; }
+.btn:active { transform: scale(0.98); }
+.btn-main { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101a; }
+.btn-main:disabled { opacity: 0.6; cursor: wait; }
+.btn-pro { background: linear-gradient(135deg, #d97706, #f59e0b); color: #09090b; }
+.btn-pdf { background: #10b981; color: #04101a; }
+.card { background: #0f2438; border: 1px solid #1e3a5f; border-radius: 16px; padding: 18px; display: none; flex-direction: column; gap: 14px; }
+.sec-title { font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; }
+.box { background: #07131f; border: 1px solid #1e3a5f; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; }
+.row-btns { display: flex; gap: 10px; }
+.small-btn { flex: 1; background: #1e3a5f; color: #fff; border: none; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.modal { position: fixed; inset: 0; background: rgba(4, 16, 26, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.modal-box { background: #0f2438; border: 1px solid #38bdf8; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 14px; }
+.modal-box h2 { font-size: 21px; font-weight: 900; color: #fbbf24; }
+.modal-box p { font-size: 14px; color: #cbd5e1; line-height: 1.5; }
+.close-txt { color: #64748b; font-size: 13px; cursor: pointer; margin-top: 4px; }
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  .no-print { display: none !important; }
+  .card { display: flex !important; border: none; background: #fff; color: #000; padding: 0; }
+  .box { background: #fff; color: #000; border: 1px solid #ccc; }
+  .sec-title { color: #0369a1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top no-print">
+    <div class="logo">SEAFARER CV AI</div>
+    <div id="statusBadge" class="badge">1 Free CV Left</div>
+  </div>
+  <p class="sub no-print">Build a maritime-standard CV, Sea Service summary and Crewing Agency cover email in seconds.</p>
+
+  <div class="grid no-print">
+    <div>
+      <label>Full Name</label>
+      <input id="fullName" placeholder="e.g. Marko Horvat">
+    </div>
+    <div>
+      <label>Nationality and Age</label>
+      <input id="natAge" placeholder="e.g. Croatian, 36">
+    </div>
+  </div>
+
+  <div class="grid no-print">
+    <div>
+      <label>Rank / Position</label>
+      <input id="rank" placeholder="e.g. ETO / 2nd Engineer">
+    </div>
+    <div>
+      <label>Vessel Types</label>
+      <input id="vesselType" placeholder="e.g. LNG, Tanker, Container">
+    </div>
+  </div>
+
+  <div class="no-print">
+    <label>STCW Certificates and COC</label>
+    <input id="certs" placeholder="e.g. STCW III/6, High Voltage, BOSIET, US C1/D Visa">
+  </div>
+
+  <div class="no-print">
+    <label>Sea Service History (Vessels, Company, GT/kW, Months)</label>
+    <textarea id="seaService" placeholder="e.g. 2023-2026: ETO on LNG Carrier (174,000 cbm, 35,000 kW) - 18 months sea time..."></textarea>
+  </div>
+
+  <button id="genBtn" class="btn btn-main no-print">GENERATE MARITIME CV AND EMAIL</button>
+
+  <div id="resultCard" class="card">
+    <div>
+      <div class="sec-title">1. Maritime CV and Profile Summary</div>
+      <div id="cvOut" class="box"></div>
+    </div>
+    <div>
+      <div class="sec-title">2. Crewing Agency Application Email</div>
+      <div id="emailOut" class="box"></div>
+    </div>
+    <div class="row-btns no-print">
+      <button id="copyAllBtn" class="small-btn">Copy CV and Email</button>
+      <button id="pdfBtn" class="small-btn btn-pdf">Save as PDF</button>
+    </div>
+  </div>
+
+  <button id="upgradeBtn" class="btn btn-pro no-print">UNLOCK UNLIMITED CV AND PDF (EUR 4.99)</button>
+</div>
+
+<div id="payModal" class="modal no-print">
+  <div class="modal-box">
+    <h2>SEAFARER PRO ACCESS</h2>
+    <p>Unlock unlimited maritime CV generations, tailored crewing agency cover emails, and clean PDF export for a one-time payment of <strong>EUR 4.99</strong>.</p>
+    <button id="goPayBtn" class="btn btn-pro">PAY EUR 4.99 AND UNLOCK</button>
+    <div id="closeModal" class="close-txt">Maybe later</div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://" + "redflag-ai.zelo-oggy" + ".workers.dev";
+const STRIPE_URL = "https://" + "buy.stripe.com" + "/9B6cN53GQ6xS4Y21vx7wA00";
+
+const params = new URLSearchParams(window.location.search);
+if (params.get("pro") === "1" || params.get("unlocked") === "1" || params.get("unlocked") === "true") {
+  localStorage.setItem("scv_pro", "1");
+}
+
+let isPro = localStorage.getItem("scv_pro") === "1";
+let freeLeft = parseInt(localStorage.getItem("scv_free") ?? "1", 10);
+
+const statusBadge = document.getElementById("statusBadge");
+const upgradeBtn = document.getElementById("upgradeBtn");
+const payModal = document.getElementById("payModal");
+const genBtn = document.getElementById("genBtn");
+
+function updateUI() {
+  if (isPro) {
+    statusBadge.textContent = "PRO UNLIMITED";
+    statusBadge.classList.add("pro");
+    upgradeBtn.style.display = "none";
+  } else {
+    statusBadge.textContent = Math.max(0, freeLeft) + " Free CV Left";
+  }
+}
+updateUI();
+
+upgradeBtn.onclick = () => { payModal.style.display = "flex"; };
+document.getElementById("closeModal").onclick = () => { payModal.style.display = "none"; };
+document.getElementById("goPayBtn").onclick = () => { window.location.href = STRIPE_URL; };
+
+document.getElementById("pdfBtn").onclick = () => {
+  if (!isPro) {
+    payModal.style.display = "flex";
+    return;
+  }
+  window.print();
+};
+
+document.getElementById("copyAllBtn").onclick = () => {
+  const txt = document.getElementById("cvOut").textContent + "\n\n---\n\n" + document.getElementById("emailOut").textContent;
+  navigator.clipboard.writeText(txt);
+  document.getElementById("copyAllBtn").textContent = "Copied!";
+  setTimeout(() => { document.getElementById("copyAllBtn").textContent = "Copy CV and Email"; }, 1500);
+};
+
+genBtn.onclick = async () => {
+  const name = document.getElementById("fullName").value.trim() || "Seafarer Candidate";
+  const natAge = document.getElementById("natAge").value.trim();
+  const rank = document.getElementById("rank").value.trim();
+  const vesselType = document.getElementById("vesselType").value.trim();
+  const certs = document.getElementById("certs").value.trim();
+  const seaService = document.getElementById("seaService").value.trim();
+
+  if (!rank && !seaService) {
+    alert("Please enter at least your Rank or Sea Service details.");
+    return;
+  }
+
+  if (!isPro && freeLeft <= 0) {
+    payModal.style.display = "flex";
+    return;
+  }
+
+  genBtn.disabled = true;
+  genBtn.textContent = "BUILDING MARITIME CV...";
+
+  const prompt = "Act as a senior maritime crewing manager. Write a clean, professional Seafarer CV summary and a short Crewing Agency application email in English for:\nName: " + name + "\nNationality/Age: " + natAge + "\nRank: " + rank + "\nVessel Experience: " + vesselType + "\nSTCW/Certificates: " + certs + "\nSea Service: " + seaService + "\n\nFormat clearly with SECTION 1: MARITIME CV SUMMARY and SECTION 2: CREWING AGENCY COVER EMAIL.";
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: prompt })
+    });
+    const data = await res.json();
+    const fullText = data.analysis || data.result || data.reply || "CV generated.";
+
+    const parts = fullText.split(/SECTION 2[:\-]?\s*/i);
+    document.getElementById("cvOut").textContent = parts[0].replace(/SECTION 1[:\-]?\s*/i, "").trim();
+    document.getElementById("emailOut").textContent = parts[1] ? parts[1].trim() : "Subject: Application for " + rank + " Position - " + name + "\n\nDear Crewing Team,\n\nPlease find attached my updated Seafarer CV and STCW certificates.\n\nBest regards,\n" + name;
+    document.getElementById("resultCard").style.display = "flex";
+
+    if (!isPro) {
+      freeLeft = Math.max(0, freeLeft - 1);
+      localStorage.setItem("scv_free", String(freeLeft));
+      updateUI();
+    }
+  } catch (e) {
+    alert("Connection error. Please try again.");
+  } finally {
+    genBtn.disabled = false;
+    genBtn.textContent = "GENERATE MARITIME CV AND EMAIL";
+  }
+};
+</script>
+</body>
+</html>
