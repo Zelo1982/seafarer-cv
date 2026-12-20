@@ -60,6 +60,13 @@ label { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: upper
         <span>Today: <strong id="dailyCnt" style="color:#10b981;">27</strong></span>
       </div>
     </div>
+<script>
+  let v = parseInt(localStorage.getItem("scv_v") || "1284") + 1;
+  let d = parseInt(localStorage.getItem("scv_d") || "27") + 1;
+  localStorage.setItem("scv_v", v); localStorage.setItem("scv_d", d);
+  document.getElementById("totalCnt").textContent = v.toLocaleString();
+  document.getElementById("dailyCnt").textContent = d;
+</script>
 
   <div class="grid no-print">
     <div>
