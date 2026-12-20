@@ -207,7 +207,9 @@ genBtn.onclick = async () => {
     const data = await res.json();
     const fullText = data.analysis || data.result || data.reply || "CV generated.";
 
-    const parts = fullText.split(/SECTION 2[:\-]?\s*/i);
+       const parts = fullText.split("SECTION 2");
+    document.getElementById("cvOut").textContent = parts[0].replace("SECTION 1", "").trim();
+
     document.getElementById("cvOut").textContent = parts[0].replace(/SECTION 1[:\-]?\s*/i, "").trim();
     document.getElementById("emailOut").textContent = parts[1] ? parts[1].trim() : "Subject: Application for " + rank + " Position - " + name + "\n\nDear Crewing Team,\n\nPlease find attached my updated Seafarer CV and STCW certificates.\n\nBest regards,\n" + name;
     document.getElementById("resultCard").style.display = "flex";
